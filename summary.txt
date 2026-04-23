@@ -1,0 +1,57 @@
+# Trader Performance vs Market Sentiment — Write-up
+**Primetrade.ai | Data Science Intern Assignment**
+
+
+
+## Methodology
+
+Two datasets were merged on calendar date: the Bitcoin Fear/Greed Index (2,644 daily records) and Hyperliquid 
+historical trades (211,224 rows, May 2023 – May 2025), yielding **211,218 matched trades across 479 overlapping trading days**. 
+Both datasets had zero missing values and zero duplicates.
+
+The five-class sentiment label was collapsed into a binary **Fear / Greed / Neutral** bucket. 
+Daily per-trader metrics were then engineered: total PnL, win rate (on realised trades), trade count, average position size (USD), 
+total volume, long ratio, and cross-margin usage as a leverage proxy. Trader-level profiles were built by aggregating these daily metrics 
+across all trading days per account. Statistical significance of PnL differences between sentiment regimes was confirmed.
+
+
+
+## Insights
+
+**1. Fear days yield higher but more volatile PnL.**
+Average daily PnL per trader is higher on Fear days than on Greed days, but the standard deviation is also larger — 
+meaning the upside is real but so is the tail risk. Greed days produce steadier, more consistent returns.
+
+**2. Traders are momentum-driven — long ratio tracks the F/G index.**
+The proportion of long trades rises with the Fear/Greed value (Pearson r ≈ 0.4+). 
+Traders chase sentiment rather than fade it, tilting long in Greed and pulling back during Fear, 
+confirming a systematic behavioural bias.
+
+**3. High-leverage traders are uniquely vulnerable on Fear days.**
+A leverage segment × sentiment heatmap shows that high-leverage traders (heavy cross-margin usage) turn 
+**net negative** on Fear days, while low-leverage traders remain profitable across all sentiment regimes. 
+Leverage amplifies downside in volatile, fear-driven markets.
+
+**4. Volume spikes at sentiment extremes, but PnL reliability drops.**
+Both Extreme Fear and Extreme Greed days see elevated trading activity, yet PnL variance is highest at these readings — 
+indicating that while traders are most active, their edge is weakest. Sizing discipline matters more than direction at extremes.
+
+
+
+## Strategy Recommendations
+
+**Strategy 1 — Fear-Fade Rule (for High-Leverage Traders)**
+When the F/G index falls below **30 (Fear)**, reduce cross-margin exposure by ≥ 30% and avoid initiating new long positions. 
+Rationale: high-leverage traders consistently underperform on Fear days; reducing size during adverse sentiment preserves capital 
+and avoids the worst drawdown periods.
+
+**Strategy 2 — Greed Momentum Rule (for Frequent, Low-Leverage Traders)**
+When the F/G index exceeds **65 (Greed)**, increase position size by ~10–15% and maintain a 60–70% long bias. 
+Frequent, low-leverage traders show the best risk-adjusted returns in Greed environments — 
+momentum is their friend when sentiment is supportive.
+
+**Strategy 3 — Extreme Sentiment Caution (All Segments)**
+When F/G falls below **15** or rises above **85**, reduce all open positions by ≥ 50% regardless of direction. 
+Volume is elevated but outcomes are unpredictable at extremes; the expected value of a new trade is near-zero while tail risk is high.
+
+
